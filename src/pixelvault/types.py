@@ -35,6 +35,8 @@ class Image(TypedDict):
     #: Present only on auto-expiring uploads.
     expires_in: NotRequired[int]
     temporary: NotRequired[bool]
+    #: Keyless uploads only, shown once: pass to ``images.delete(id, delete_token=...)``.
+    delete_token: NotRequired[str]
 
 
 class Generation(TypedDict):

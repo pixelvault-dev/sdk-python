@@ -48,7 +48,15 @@ def get_image(image_id: str) -> Request:
     return Request("GET", f"/v1/images/{seg(image_id)}")
 
 
-def delete_image(image_id: str) -> Request:
+def delete_image(image_id: str, delete_token: Optional[str] = None) -> Request:
+    if delete_token:
+        # Keyless uploads: the one-time token replaces the API key.
+        return Request(
+            "DELETE",
+            f"/v1/images/{seg(image_id)}",
+            headers={"Authorization": f"Bearer {delete_token}"},
+            no_auth=True,
+        )
     return Request("DELETE", f"/v1/images/{seg(image_id)}")
 
 

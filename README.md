@@ -22,7 +22,13 @@ print(image.get("branded_url", image["url"]))  # custom domain when ready, canon
 pv.images.upload(url="https://example.com/a.png", expires_in=3600)
 ```
 
-With no API key at all, `images.upload(file)` makes an anonymous upload that expires after 30 days.
+With no API key at all, `images.upload(file)` makes an anonymous upload that expires after 30 days. Its response carries a one-time `delete_token` (shown only once), so you can take it down early without an account:
+
+```python
+pv = PixelVault()  # no PIXELVAULT_API_KEY set
+img = pv.images.upload("screenshot.png")
+pv.images.delete(img["id"], delete_token=img["delete_token"])
+```
 
 Generate an image from a prompt and host it in one call (spends monthly credits, see the table below):
 
