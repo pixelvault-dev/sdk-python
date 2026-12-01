@@ -1008,3 +1008,40 @@ def test_custom_domains_manage_encoded_ids_and_capacity():
     assert json.loads(seen[1].content) == {"hostname": "media.example.com"}
     assert str(seen[2].url).endswith("/v1/custom-domains/dom%2F1/refresh")
     assert str(seen[3].url).endswith("/v1/custom-domains/dom%2F1")
+
+
+def test_delete_with_delete_token_needs_no_api_key(monkeypatch):
+    monkeypatch.delenv("PIXELVAULT_API_KEY", raising=False)
+    seen = {}
+
+    def handler(req):
+        seen.update(method=req.method, path=req.url.path, auth=req.headers.get("authorization"))
+        return httpx.Response(200, json={"success": True})
+
+    pv = PixelVault(http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    pv.images.delete("anon_abc123def456", delete_token="pv_del_tok")
+    assert seen == {"method": "DELETE", "path": "/v1/images/anon_abc123def456", "auth": "Bearer pv_del_tok"}
+
+
+def test_delete_token_overrides_api_key():
+    seen = {}
+
+    def handler(req):
+        seen["auth"] = req.headers.get("authorization")
+        return httpx.Response(200, json={"success": True})
+
+    make(handler).images.delete("anon_x", delete_token="pv_del_tok")
+    assert seen["auth"] == "Bearer pv_del_tok"
+
+
+async def test_async_delete_with_delete_token(monkeypatch):
+    monkeypatch.delenv("PIXELVAULT_API_KEY", raising=False)
+    seen = {}
+
+    def handler(req):
+        seen["auth"] = req.headers.get("authorization")
+        return httpx.Response(200, json={"success": True})
+
+    async with AsyncPixelVault(http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))) as pv:
+        await pv.images.delete("anon_x", delete_token="pv_del_tok")
+    assert seen["auth"] == "Bearer pv_del_tok"

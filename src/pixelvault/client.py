@@ -280,8 +280,10 @@ class _Images:
         body = self._c._send(r.update_metadata(image_id, metadata))
         return r.data(body).get("metadata")  # type: ignore[no-any-return]
 
-    def delete(self, image_id: str) -> None:
-        self._c._send(r.delete_image(image_id))
+    def delete(self, image_id: str, delete_token: Optional[str] = None) -> None:
+        """Delete an image. For a keyless (``anon_``) upload pass the
+        ``delete_token`` its upload returned; no API key is needed then."""
+        self._c._send(r.delete_image(image_id, delete_token))
 
     def sign_url(
         self,
@@ -492,8 +494,10 @@ class _AsyncImages:
         body = await self._c._send(r.update_metadata(image_id, metadata))
         return r.data(body).get("metadata")  # type: ignore[no-any-return]
 
-    async def delete(self, image_id: str) -> None:
-        await self._c._send(r.delete_image(image_id))
+    async def delete(self, image_id: str, delete_token: Optional[str] = None) -> None:
+        """Delete an image. For a keyless (``anon_``) upload pass the
+        ``delete_token`` its upload returned; no API key is needed then."""
+        await self._c._send(r.delete_image(image_id, delete_token))
 
     async def sign_url(
         self,
