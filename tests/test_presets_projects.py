@@ -113,6 +113,74 @@ async def test_async_media_save_with_data():
     assert "Idempotency-Key" not in seen[0].headers
 
 
+COLLECTION = {
+    "id": "col_1",
+    "type": "ci_build",
+    "name": "gh-run-42",
+    "visibility": "public",
+    "metadata": {"pr_number": 42},
+    "expires_at": None,
+    "closed_at": None,
+    "created_at": "2026-12-01T00:00:00Z",
+}
+
+
+def test_collections_create_get_close_and_paginate():
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        path = req.url.path
+        if req.method == "GET" and path == "/v1/collections":
+            page = int(req.url.params.get("page", "1"))
+            ids = {1: ["col_1", "col_2"], 2: ["col_3"]}[page]
+            return httpx.Response(
+                200,
+                json={
+                    "data": [dict(COLLECTION, id=i) for i in ids],
+                    "meta": {"page": page, "per_page": 2, "total": 3},
+                },
+            )
+        if req.method == "POST" and path == "/v1/collections":
+            return httpx.Response(201, json={"data": COLLECTION})
+        if req.method == "GET":
+            asset = {"id": "vid_1", "kind": "video", "url": "https://img/v.mp4"}
+            return httpx.Response(200, json={"data": dict(COLLECTION, assets=[asset], images=[])})
+        return httpx.Response(200, json={"data": dict(COLLECTION, closed_at="2026-12-01T01:00:00Z")})
+
+    pv = make(handler)
+    created = pv.collections.create("ci_build", name="gh-run-42", metadata={"pr_number": 42})
+    detail = pv.collections.get("col_1")
+    closed = pv.collections.close("col_1")
+    ids = [c["id"] for c in pv.collections.list_all(type="ci_build", per_page=2)]
+
+    assert created["id"] == "col_1"
+    assert json.loads(seen[0].content) == {"type": "ci_build", "name": "gh-run-42", "metadata": {"pr_number": 42}}
+    assert detail["assets"][0]["kind"] == "video"
+    assert seen[2].method == "POST" and seen[2].url.path == "/v1/collections/col_1/close"
+    assert closed["closed_at"] is not None
+    assert ids == ["col_1", "col_2", "col_3"]
+    assert dict(seen[3].url.params) == {"type": "ci_build", "page": "1", "per_page": "2"}
+    assert len(seen) == 5  # stops after the page that reaches `total`
+
+
+@pytest.mark.asyncio
+async def test_async_collections_list_filters_by_name():
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        return httpx.Response(200, json={"data": [COLLECTION], "meta": {"page": 1, "per_page": 20, "total": 1}})
+
+    pv = amake(handler)
+    page = await pv.collections.list(name="gh-run-42")
+    found = [c async for c in pv.collections.list_all(name="gh-run-42")]
+
+    assert page["data"][0]["name"] == "gh-run-42"
+    assert dict(seen[0].url.params) == {"name": "gh-run-42"}
+    assert [c["id"] for c in found] == ["col_1"]
+
+
 def test_projects_crud_and_strict_transforms():
     seen = []
 

@@ -108,6 +108,51 @@ class ProjectList(TypedDict):
     meta: ProjectListMeta
 
 
+class Collection(TypedDict):
+    """A typed group of media (a CI run, a generation set, an album)."""
+
+    id: str
+    #: Caller-chosen kind (max 32 chars). Closing a ``ci_build`` collection deletes its media.
+    type: str
+    #: Name within (project, type), e.g. a CI run id; ``create`` with the same type + name reuses it.
+    name: Optional[str]
+    visibility: Literal["public", "private"]
+    metadata: Optional[Dict[str, Any]]
+    expires_at: Optional[str]
+    closed_at: Optional[str]
+    created_at: str
+
+
+class CollectionAsset(TypedDict):
+    """One member of a collection. ``kind`` is ``image``, ``document``, ``video`` or ``audio``."""
+
+    id: str
+    kind: str
+    #: Unsigned for private members: mint a link with the matching ``sign_url``.
+    url: str
+    branded_url: NotRequired[str]
+    visibility: Literal["public", "private"]
+    mime_type: str
+    size: int
+    filename: str
+    folder: Optional[str]
+    metadata: Optional[Dict[str, Any]]
+    expires_at: Optional[str]
+    created_at: str
+
+
+class CollectionDetail(Collection):
+    #: Every member, newest first.
+    assets: List[CollectionAsset]
+    #: Backward-compatible subset: images and PDFs only.
+    images: List[CollectionAsset]
+
+
+class CollectionPage(TypedDict):
+    data: List[Collection]
+    meta: ListMeta
+
+
 class UsageCounts(TypedDict):
     storage_bytes: int
     uploads: int
