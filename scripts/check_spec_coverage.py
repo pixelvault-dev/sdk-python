@@ -20,6 +20,7 @@ COVERED = {
     "list_custom_domains", "create_custom_domain", "refresh_custom_domain", "delete_custom_domain",
     "list_presets", "upsert_preset", "delete_preset",
     "list_projects", "create_project", "update_project", "delete_project",
+    "import_media",
 }
 # Not wrapped on purpose: dashboard-session endpoints, the public playground,
 # health, and surfaces the SDK does not cover yet.
@@ -30,7 +31,8 @@ IGNORED = {
     "health_check", "serve_image",
     # Billing: a person pays or cancels, so it is a dashboard/portal flow, not an SDK call.
     "start_checkout", "open_billing_portal",
-    "list_collections", "get_collection", "close_collection",
+    # Collections: batch uploads create them; reading, creating and closing them is not wrapped yet.
+    "list_collections", "get_collection", "close_collection", "create_collection",
     # Advanced image, webhook, share-link, and anonymous-playground surfaces are intentionally separate.
     "describe_image", "edit_image", "list_image_tags", "playground_video_upload", "playground_audio_upload",
     "list_webhooks", "create_webhook", "update_webhook", "delete_webhook",

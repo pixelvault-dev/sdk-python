@@ -25,6 +25,7 @@ from .exports import AsyncExports, Exports
 from .custom_domains import AsyncCustomDomains, CustomDomains
 from .presets import AsyncPresets, Presets
 from .projects import AsyncProjects, Projects
+from .media import AsyncMedia, Media
 from .types import (
     ApiKey,
     CreatedKey,
@@ -98,6 +99,7 @@ class PixelVault:
         self.custom_domains = CustomDomains(self)
         self.presets = Presets(self)
         self.projects = Projects(self)
+        self.media = Media(self)
 
     def __enter__(self) -> "PixelVault":
         return self
@@ -349,6 +351,7 @@ class AsyncPixelVault:
         self.custom_domains = AsyncCustomDomains(self)
         self.presets = AsyncPresets(self)
         self.projects = AsyncProjects(self)
+        self.media = AsyncMedia(self)
 
     async def __aenter__(self) -> "AsyncPixelVault":
         return self
