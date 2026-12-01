@@ -73,6 +73,46 @@ def test_presets_list_upsert_delete():
     assert seen[2].method == "DELETE"
 
 
+def test_media_save_detects_kind_and_sends_retry_key():
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        return httpx.Response(201, json={"data": {"id": "vid_1", "kind": "video", "url": "https://img/v.mp4"}})
+
+    pv = make(handler)
+    saved = pv.media.save(
+        url="https://replicate.delivery/out.mp4",
+        social_ready=True,
+        idempotency_key="run-7f3a",
+    )
+
+    assert saved["kind"] == "video"
+    assert seen[0].method == "POST" and seen[0].url.path == "/v1/media"
+    assert json.loads(seen[0].content) == {"url": "https://replicate.delivery/out.mp4", "social_ready": True}
+    assert seen[0].headers["Idempotency-Key"] == "run-7f3a"
+    with pytest.raises(ValueError):
+        pv.media.save()
+    with pytest.raises(ValueError):
+        pv.media.save(url="https://a/b.png", data="iVBOR")
+
+
+@pytest.mark.asyncio
+async def test_async_media_save_with_data():
+    seen = []
+
+    def handler(req):
+        seen.append(req)
+        return httpx.Response(201, json={"data": {"id": "img_1", "kind": "image"}})
+
+    pv = amake(handler)
+    saved = await pv.media.save(data="data:image/png;base64,iVBOR", filename="a.png")
+
+    assert saved["kind"] == "image"
+    assert json.loads(seen[0].content) == {"data": "data:image/png;base64,iVBOR", "filename": "a.png"}
+    assert "Idempotency-Key" not in seen[0].headers
+
+
 def test_projects_crud_and_strict_transforms():
     seen = []
 
