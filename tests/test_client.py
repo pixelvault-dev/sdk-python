@@ -1045,3 +1045,29 @@ async def test_async_delete_with_delete_token(monkeypatch):
     async with AsyncPixelVault(http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler))) as pv:
         await pv.images.delete("anon_x", delete_token="pv_del_tok")
     assert seen["auth"] == "Bearer pv_del_tok"
+
+
+def test_generate_uses_a_long_timeout():
+    seen = {}
+
+    def handler(req: httpx.Request):
+        seen["timeout"] = req.extensions["timeout"]
+        return httpx.Response(201, json={"data": GENERATED})
+
+    make(handler).images.generate("x", model="gpt-image-2")
+    assert seen["timeout"]["read"] == 180.0
+    make(handler, timeout=300.0).images.generate("x")
+    assert seen["timeout"]["read"] == 300.0
+
+
+@pytest.mark.asyncio
+async def test_async_generate_uses_a_long_timeout():
+    seen = {}
+
+    def handler(req: httpx.Request):
+        seen["timeout"] = req.extensions["timeout"]
+        return httpx.Response(201, json={"data": GENERATED})
+
+    async with amake(handler) as pv:
+        await pv.images.generate("x", model="gpt-image-2")
+    assert seen["timeout"]["read"] == 180.0

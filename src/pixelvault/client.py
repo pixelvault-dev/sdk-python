@@ -63,7 +63,7 @@ class _Config:
             data=req.data,
             content=req.content,
             headers=headers_for(self.api_key, req),
-            timeout=self.timeout,
+            timeout=max(self.timeout, req.min_timeout or 0.0),
         )
         return built
 
@@ -211,12 +211,17 @@ class _Images:
     ) -> GeneratedImage:
         """Generate an image from ``prompt`` and host it in one call.
 
-        Spends credits from the account's monthly grant (``model`` defaults to
-        ``flux-1-schnell``, 1 credit; the Leonardo models cost 20 and need a paid plan).
+        Spends credits from the account's monthly grant (Free 10, Starter 300, Pro 1,500).
+        ``model`` defaults to ``flux-1-schnell`` (1 credit, every plan). On Starter and Pro:
+        ``sdxl-lightning`` and ``sdxl-base`` (1), ``lucid-origin`` and ``phoenix-1.0``
+        (Leonardo, 20), ``nano-banana-2-lite`` and ``nano-banana-2.1`` (30), ``nano-banana``
+        (35), ``nano-banana-2`` (60), ``nano-banana-pro`` (115) and ``gpt-image-2`` (190).
+        Premium (OpenRouter) models share a 1,000 credits/day account limit (429
+        ``rate_limit_exceeded`` with ``Retry-After``). All outputs are 1024x1024.
         The result is a normal image plus ``["generation"]`` with the credits charged and left.
         Needs a secret key and a verified email. A failed generation is refunded, and a
-        lost response is never retried, so it cannot be charged twice. A call can take
-        several seconds (up to about a minute), so keep ``timeout`` generous.
+        lost response is never retried, so it cannot be charged twice. Most models take
+        3-15 s, ``gpt-image-2`` about 90 s, so this call uses a timeout of at least 180 s.
         """
         req = r.generate(prompt, model, folder, visibility, expires_in, sign_expires_in)
         return r.data(self._c._send(req))  # type: ignore[no-any-return]
@@ -447,6 +452,7 @@ class _AsyncImages:
         expires_in: Optional[int] = None,
         sign_expires_in: Optional[int] = None,
     ) -> GeneratedImage:
+        """Async :meth:`PixelVault.images.generate`; uses a timeout of at least 180 s."""
         req = r.generate(prompt, model, folder, visibility, expires_in, sign_expires_in)
         return r.data(await self._c._send(req))  # type: ignore[no-any-return]
 

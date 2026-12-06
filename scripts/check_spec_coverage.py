@@ -29,11 +29,12 @@ IGNORED = {
     "claim_upload", "dashboard_upload", "dashboard_delete_image", "playground_upload", "playground_generate",
     # The web dashboard's session-JWT endpoints (an API key is rejected): list/search, AI descriptions, AI tags.
     "dashboard_list_images", "dashboard_describe_image", "dashboard_list_tags", "dashboard_update_upload",
+    "dashboard_bulk_delete_images", "dashboard_get_views", "dashboard_import_url",
     "health_check", "serve_image",
     # Billing: a person pays or cancels, so it is a dashboard/portal flow, not an SDK call.
     "start_checkout", "open_billing_portal",
     # Advanced image, webhook, share-link, and anonymous-playground surfaces are intentionally separate.
-    "describe_image", "edit_image", "list_image_tags", "playground_video_upload", "playground_audio_upload",
+    "describe_image", "edit_image", "list_image_tags", "get_views", "playground_video_upload", "playground_audio_upload",
     "list_webhooks", "create_webhook", "update_webhook", "delete_webhook",
     "rotate_webhook_secret", "list_webhook_deliveries",
     "create_share_link", "list_share_links", "revoke_share_link", "get_share_link", "unlock_share_link",

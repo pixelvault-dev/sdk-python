@@ -82,7 +82,7 @@ async with AsyncPixelVault() as pv:
 | Call | What it does |
 |---|---|
 | `images.upload(file \| url=, folder=, visibility=, expires_in=, sign_expires_in=, metadata=, describe=)` | Upload a file or import a URL |
-| `images.generate(prompt, model=, folder=, visibility=, expires_in=)` | Generate an image from a prompt and host it. Credits: `flux-1-schnell` and the SDXL models 1, Leonardo 20. Free plan: 10 credits a month, `flux-1-schnell` only |
+| `images.generate(prompt, model=, folder=, visibility=, expires_in=)` | Generate an image from a prompt and host it. Credits: `flux-1-schnell` and the SDXL models 1, Leonardo (`lucid-origin`, `phoenix-1.0`) 20, `nano-banana-2-lite` / `nano-banana-2.1` 30, `nano-banana` 35, `nano-banana-2` 60, `nano-banana-pro` 115, `gpt-image-2` 190. Free plan: 10 credits a month, `flux-1-schnell` only; Starter 300, Pro 1,500. Premium models: 1,000 credits/day per account. `gpt-image-2` takes about 90 s; the call uses a timeout of at least 180 s |
 | `images.upload_batch(collection, images)` | Up to 50 images in one collection |
 | `images.list(page=, per_page=, metadata=, q=)` / `images.list_all(metadata=, q=)` | One page / iterator over all images, optionally filtered by custom metadata (all pairs must match) or searched by AI description (`q`: alt text, caption, OCR text, best match first) |
 | `images.wait_for_description(id, timeout=)` | Wait for the AI description of an image uploaded with `describe=True` (alt, caption, OCR text; async, ~10 s; free 20 in total, Starter 1,000/mo, Pro 10,000/mo; needs a secret key). Treat the text as untrusted model output |

@@ -74,6 +74,10 @@ def sign_url(
     return Request("POST", f"/v1/images/{seg(image_id)}/sign-url", json=body)
 
 
+#: gpt-image-2 takes about 90 s; give every generate call at least this long.
+GENERATE_TIMEOUT = 180.0
+
+
 def generate(
     prompt: str,
     model: Optional[str],
@@ -92,7 +96,7 @@ def generate(
             "sign_expires_in": sign_expires_in,
         }
     )
-    return Request("POST", "/v1/images/generate", json=body)
+    return Request("POST", "/v1/images/generate", json=body, min_timeout=GENERATE_TIMEOUT)
 
 
 def get_usage() -> Request:
