@@ -34,6 +34,8 @@ class Request:
     headers: Dict[str, str] = field(default_factory=dict)
     response_bytes: bool = False
     no_auth: bool = False
+    #: Minimum timeout in seconds for this request; the client timeout applies if larger.
+    min_timeout: Optional[float] = None
 
 
 def drop_none(d: Dict[str, Any]) -> Dict[str, Any]:
