@@ -1,6 +1,6 @@
 # pixelvault
 
-Official Python SDK for [PixelVault](https://pixelvault.dev), agent-first media hosting.
+Official Python SDK for [PixelVault](https://pixelvault.dev), agent-first media hosting. It is a typed client for the [image hosting API](https://pixelvault.dev/image-hosting-api/).
 Sync and asyncio clients on top of `httpx`. Python 3.9+.
 
 ```bash
